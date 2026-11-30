@@ -7,14 +7,16 @@ bbox-overlap filter with Parquet predicate pushdown, temp file + rename, 0 rows 
 Layout (data/raw is git-ignored):
     data/raw/releases/<release>/places.parquet (+ manifest.json)
     data/raw/changelog/<release>/places_changelog.parquet (+ manifest.json)
+    data/raw/context/<release>/<layer>/data.parquet (+ manifest.json)
 
 The spatial extension is deliberately NOT loaded here, so `geometry` is stored as plain
 WKB bytes exactly as delivered; the pipeline decodes it (it accepts BLOB or GEOMETRY).
 
 Archive fallback: Overture keeps a release on S3 for at most 60 days. `data/archive.json`
-(committed) lists every pinned extract with its SHA-256; the files themselves sit in a
-private archive (GitHub release assets). When S3 no longer serves a release, `fetch`
-restores the file from that archive and accepts it only if size and SHA-256 match the
+(committed) lists every pinned extract with its SHA-256: both releases of each pair, every
+timeline changelog and the context layers. The files themselves sit in a private archive
+(GitHub release assets). When S3 no longer serves a file, `fetch` (and `timeline --fetch`)
+restores it from that archive and accepts it only if size and SHA-256 match the
 committed manifest. Repository and token come from the environment, never from files.
 """
 
@@ -52,6 +54,11 @@ NETWORK_TIMEOUT_S = 60
 
 class ExtractError(RuntimeError):
     """A download produced no rows, failed, or a manifest does not match its file."""
+
+
+def context_path(raw_dir: Path, release: str, layer: str) -> Path:
+    """An ODbL context layer (division, building, connector, segment) used by the quality flags."""
+    return raw_dir / "context" / release / layer / "data.parquet"
 
 
 def release_path(raw_dir: Path, release: str) -> Path:
@@ -240,6 +247,30 @@ def restore_from_archive(
     return manifest
 
 
+class Archive:
+    """The private archive, opened on first use: reads the committed manifest, then the credentials."""
+
+    def __init__(self, manifest: Path | None = None, fetch_asset: AssetFetcher | None = None):
+        self._manifest = manifest or Path.cwd() / "data" / "archive.json"
+        self._fetch_asset = fetch_asset
+        self._tag: str | None = None
+        self._files: list[dict[str, Any]] = []
+
+    def restore(self, kind: str, release: str, bbox: BBox, out: Path) -> dict[str, Any]:
+        """Restore the archived file of this kind and release to `out` (size and SHA-256 checked)."""
+        if self._tag is None:
+            self._tag, self._files = load_archive(self._manifest)
+        entry = next(
+            (e for e in self._files if e.get("kind") == kind and e.get("release") == release),
+            None,
+        )
+        if entry is None:
+            raise ExtractError(f"no archived {kind} for release {release} in the archive manifest")
+        if self._fetch_asset is None:
+            self._fetch_asset = _fetcher_from_env(self._tag)
+        return restore_from_archive(entry, self._tag, bbox, out, self._fetch_asset)
+
+
 def fetch(
     cfg: Config,
     raw_dir: Path,
@@ -254,24 +285,10 @@ def fetch(
     S3 and falls back to the archive for any file S3 cannot provide.
     """
     bbox = cfg.extraction_bbox
-    archive_tag: str | None = None
-    archive_files: list[dict[str, Any]] = []
+    store = Archive(archive, fetch_asset)
 
     def from_archive(out: Path, kind: str, release: str) -> dict[str, Any]:
-        nonlocal archive_tag, archive_files, fetch_asset
-        if archive_tag is None:
-            archive_tag, archive_files = load_archive(
-                archive or Path.cwd() / "data" / "archive.json"
-            )
-        entry = next(
-            (e for e in archive_files if e.get("kind") == kind and e.get("release") == release),
-            None,
-        )
-        if entry is None:
-            raise ExtractError(f"no archived {kind} for release {release} in the archive manifest")
-        if fetch_asset is None:
-            fetch_asset = _fetcher_from_env(archive_tag)
-        return restore_from_archive(entry, archive_tag, bbox, out, fetch_asset)
+        return store.restore(kind, release, bbox, out)
 
     con: duckdb.DuckDBPyConnection | None = None
 

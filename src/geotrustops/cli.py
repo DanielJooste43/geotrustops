@@ -62,6 +62,14 @@ def _parser() -> argparse.ArgumentParser:
     )
     t.add_argument("--fetch", action="store_true", help="download missing changelog extracts first")
     t.add_argument("--force", action="store_true", help="with --fetch: re-download all extracts")
+    t.add_argument(
+        "--source",
+        choices=["auto", "s3", "archive"],
+        default="auto",
+        help="with --fetch: auto: Overture S3, falling back to the private archive (default); "
+        "s3 or archive: only that source",
+    )
+    t.add_argument("--archive", type=Path, default=ARCHIVE, help=argparse.SUPPRESS)
     t.add_argument("--timeline-config", type=Path, default=ROOT / "config" / "timeline.json")
     t.add_argument("--out", type=Path, help="output folder (default: timeline config out_dir)")
     return p
@@ -140,7 +148,9 @@ def _record_history(result: Result, cfg: Config, path: Path) -> None:
 def _timeline(args: argparse.Namespace, cfg: Config) -> int:
     tcfg = load_timeline_config(args.timeline_config)
     if args.fetch:
-        fetch_timeline(cfg, tcfg, args.raw_dir, force=args.force)
+        fetch_timeline(
+            cfg, tcfg, args.raw_dir, force=args.force, source=args.source, archive=args.archive
+        )
     doc = build_timeline(cfg, load_inputs(cfg, tcfg, args.raw_dir), tcfg.min_step_m)
     path = write_timeline(doc, args.out or ROOT / tcfg.out_dir)
     print(f"ok: {doc['event_count']} events over {len(doc['releases'])} releases -> {path}")

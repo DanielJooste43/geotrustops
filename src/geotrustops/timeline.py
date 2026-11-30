@@ -32,7 +32,10 @@ import duckdb
 from geotrustops.config import Config, ConfigError
 from geotrustops.extract import (
     CHANGELOG_SELECT,
+    Archive,
+    AssetFetcher,
     ExtractError,
+    Source,
     changelog_path,
     download,
     s3_connection,
@@ -126,13 +129,34 @@ def _columns(con: duckdb.DuckDBPyConnection, uri: str) -> list[str]:
     return [str(r[0]) for r in rows]
 
 
-def fetch_timeline(cfg: Config, tcfg: TimelineConfig, raw_dir: Path, force: bool = False) -> None:
-    """Download each release's changelog extract unless present; record which change sets Overture published."""
+def fetch_timeline(
+    cfg: Config,
+    tcfg: TimelineConfig,
+    raw_dir: Path,
+    force: bool = False,
+    source: Source = "auto",
+    archive: Path | None = None,
+    fetch_asset: AssetFetcher | None = None,
+) -> None:
+    """Get each release's changelog extract unless present; record which change sets Overture published.
+
+    source: "s3" reads Overture only; "archive" restores from the private archive only (the archived manifest
+    carries the change sets listed at extraction); "auto" reads S3 and falls back to the archive.
+    """
     con: duckdb.DuckDBPyConnection | None = None
+    store = Archive(archive, fetch_asset)
     try:
         for rel in tcfg.releases:
             out = changelog_path(raw_dir, rel)
             uri = cfg.changelog_uri.format(release=rel)
+            if source == "archive":
+                if out.exists() and not force:
+                    verify_manifest(out, cfg, "changelog", rel)
+                    print(f"skip: changelog {rel} present")
+                else:
+                    m = store.restore("changelog", rel, cfg.extraction_bbox, out)
+                    print(f"changelog {rel}: {m['row_count']} rows restored from the archive")
+                continue
             if out.exists() and not force:
                 m = verify_manifest(out, cfg, "changelog", rel)
                 if (
@@ -144,11 +168,18 @@ def fetch_timeline(cfg: Config, tcfg: TimelineConfig, raw_dir: Path, force: bool
                     mpath.write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
                 print(f"skip: changelog {rel} present ({m['row_count']} rows)")
                 continue
-            con = con or s3_connection(cfg)
-            parts = _partitions(con, uri)
-            meta = {"kind": "changelog", "release": rel, "change_type_partitions": parts}
-            select = changelog_select(_columns(con, uri))
-            m = download(con, uri, select, cfg.extraction_bbox, out, meta)
+            try:
+                con = con or s3_connection(cfg)
+                parts = _partitions(con, uri)
+                meta = {"kind": "changelog", "release": rel, "change_type_partitions": parts}
+                select = changelog_select(_columns(con, uri))
+                m = download(con, uri, select, cfg.extraction_bbox, out, meta)
+            except (ExtractError, TimelineError, duckdb.Error) as exc:
+                if source == "s3":
+                    raise
+                print(f"S3 could not provide changelog {rel} ({exc}); trying the archive")
+                m = store.restore("changelog", rel, cfg.extraction_bbox, out)
+                parts = list(m["change_type_partitions"])
             print(f"changelog {rel}: {m['row_count']} rows, change sets {', '.join(parts)}")
     finally:
         if con is not None:
