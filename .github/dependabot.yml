@@ -1,0 +1,30 @@
+# Monthly version updates, one grouped pull request per ecosystem. CI tests each one before it is merged; an update
+# that changes a committed output is not merged until the change is explained. Versions stay pinned exactly.
+version: 2
+updates:
+  # pyproject.toml: duckdb and the exact development pins (ruff, mypy, pytest, pytest-cov).
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      python:
+        patterns: ["*"]
+
+  # web/package.json and its lockfile: the map and its build and test tools.
+  - package-ecosystem: "npm"
+    directory: "/web"
+    schedule:
+      interval: "monthly"
+    groups:
+      web:
+        patterns: ["*"]
+
+  # Actions in .github/workflows, pinned to full commit SHAs with the release in a comment.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      actions:
+        patterns: ["*"]
