@@ -70,7 +70,7 @@ WITH p AS (
            coalesce(addresses[1].freeform, '') AS addr,
            basic_category AS cat,
            taxonomy.hierarchy[1] AS top_cat,
-           list_transform(sources, s -> s.dataset) AS datasets
+           list_transform(sources, lambda s: s.dataset) AS datasets
     FROM read_parquet($path)
 ),
 study AS (

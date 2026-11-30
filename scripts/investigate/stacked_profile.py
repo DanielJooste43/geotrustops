@@ -30,8 +30,8 @@ def base(path: str, name: str) -> None:
              basic_category AS cat, taxonomy.hierarchy[1] AS top_cat, confidence, operating_status,
              coalesce(len(websites),0) AS n_web, coalesce(len(phones),0) AS n_phone, coalesce(len(emails),0) AS n_email, coalesce(len(socials),0) AS n_social,
              brand.names."primary" AS brand_name,
-             list_transform(sources, s -> s.dataset) AS datasets,
-             list_transform(sources, s -> s.update_time) AS updates,
+             list_transform(sources, lambda s: s.dataset) AS datasets,
+             list_transform(sources, lambda s: s.update_time) AS updates,
              CAST(geometry AS BLOB) AS wkb
       FROM read_parquet($path)""",
         {"path": path},
@@ -104,7 +104,7 @@ show(
     f"""SELECT grp,
   round(100*avg(list_contains(datasets,'meta')::INT),1) AS meta, round(100*avg(list_contains(datasets,'Foursquare')::INT),1) AS foursquare,
   round(100*avg(list_contains(datasets,'Microsoft')::INT),1) AS microsoft, round(100*avg(list_contains(datasets,'AllThePlaces')::INT),1) AS alltheplaces,
-  round(100*avg((len(list_filter(datasets, d -> d NOT IN ('Overture'))) >= 2)::INT),1) AS multi_source
+  round(100*avg((len(list_filter(datasets, lambda d: d NOT IN ('Overture'))) >= 2)::INT),1) AS multi_source
   FROM g GROUP BY grp ORDER BY {GROUPS}""",
 )
 show(
@@ -165,6 +165,6 @@ show(
     + """')::INT)) pct_postal,
   round(100*avg((addr_form LIKE 'no number%')::INT)) pct_town_only, round(100*avg((addr_form='has a number')::INT)) pct_number,
   round(100*avg((lon_dp<=4 AND lat_dp<=4)::INT)) pct_4dp,
-  list_filter(list_distinct(flatten(list(datasets))), d -> d <> 'Overture') sources
+  list_filter(list_distinct(flatten(list(datasets))), lambda d: d <> 'Overture') sources
   FROM g WHERE size >= 10 GROUP BY lon, lat ORDER BY size DESC""",
 )

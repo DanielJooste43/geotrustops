@@ -7,6 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 
+import duckdb
 import pytest
 
 from tests.conftest import INSIDE, METRES_PER_DEG_LAT, OUTSIDE, features, place, summary
@@ -594,3 +595,14 @@ def test_manifest_detects_an_altered_input(tmp_path: Path):
     f.write_bytes(b"tampered")
     with pytest.raises(ExtractError, match="sha256"):
         verify_manifest(f, cfg, "release", cfg.prev_release)
+
+
+def test_arrow_lambdas_are_rejected_in_tests():
+    # Guard for the autouse fixture in conftest.py: an arrow lambda must fail here as it does on DuckDB 2.0.
+    con = duckdb.connect()
+    try:
+        assert con.sql("SELECT list_transform([1], lambda x: x + 1)").fetchall() == [([2],)]
+        with pytest.raises(duckdb.Error, match="lambda"):
+            con.sql("SELECT list_transform([1], x -> x + 1)").fetchall()
+    finally:
+        con.close()

@@ -159,9 +159,9 @@ SELECT
     NULLIF(raw_name, '') AS name, category, basic_category, confidence, operating_status,
     addresses_raw, addresses_norm, phones, phones_norm, websites, emails, socials, brand, brand_name,
     -- sorted + distinct, so the text does not depend on the source's list order
-    array_to_string(list_sort(list_distinct(list_transform(sources, s -> s.dataset))), ';')
+    array_to_string(list_sort(list_distinct(list_transform(sources, lambda s: s.dataset))), ';')
         AS source_datasets,
-    array_to_string(list_sort(list_distinct(list_transform(sources, s -> s.license))), ';')
+    array_to_string(list_sort(list_distinct(list_transform(sources, lambda s: s.license))), ';')
         AS source_licences
 FROM typed
 """
@@ -329,7 +329,7 @@ FORMAT_FIELDS = ["addresses", "phones"]
 # Phone numbers: keep digits and '+'; a national number (leading 0) on a South African record
 # (first address country 'ZA') becomes E.164 '+27…'. Contract §1 "Phone normalisation".
 _PHONES_NORM = (
-    "to_json(list_transform(list_filter(phones, v -> v IS NOT NULL AND v <> ''), v -> "
+    "to_json(list_transform(list_filter(phones, lambda v: v IS NOT NULL AND v <> ''), lambda v: "
     "CASE WHEN regexp_replace(v, '[^0-9+]', '', 'g') LIKE '0%' AND {za} "
     "THEN '+27' || substr(regexp_replace(v, '[^0-9+]', '', 'g'), 2) "
     "ELSE regexp_replace(v, '[^0-9+]', '', 'g') END))::VARCHAR"
@@ -364,7 +364,7 @@ def _select_exprs(con: duckdb.DuckDBPyConnection, path: Path) -> dict[str, str]:
         "operating_status": "operating_status" if "operating_status" in has else null,
         "addresses_raw": "to_json(addresses)::VARCHAR" if "addresses" in has else null,
         "addresses_norm": (
-            "to_json(list_transform(addresses, a -> struct_pack("
+            "to_json(list_transform(addresses, lambda a: struct_pack("
             "freeform := a.freeform, locality := a.locality, postcode := a.postcode, "
             f"region := {region}, country := a.country)))::VARCHAR"
         )
