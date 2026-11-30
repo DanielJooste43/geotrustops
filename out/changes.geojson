@@ -2001,7 +2001,7 @@
         "type": "Point",
         "coordinates": [
           28.193547,
-          -25.75512
+          -25.755119
         ]
       },
       "properties": {
@@ -2016,7 +2016,7 @@
         "prev_basic_category": "home_service",
         "curr_basic_category": null,
         "prev_lon": 28.193547,
-        "prev_lat": -25.75512,
+        "prev_lat": -25.755119,
         "curr_lon": null,
         "curr_lat": null,
         "prev_operating_status": null,
@@ -13539,7 +13539,7 @@
         "curr_category": "government_office",
         "prev_basic_category": "government_office",
         "curr_basic_category": "government_office",
-        "prev_lon": 28.191155,
+        "prev_lon": 28.191154,
         "prev_lat": -25.747606,
         "curr_lon": 28.191104,
         "curr_lat": -25.747608,
@@ -15073,7 +15073,7 @@
         "type": "Point",
         "coordinates": [
           28.192785,
-          -25.75071
+          -25.750709
         ]
       },
       "properties": {
@@ -15090,7 +15090,7 @@
         "prev_lon": 28.192633,
         "prev_lat": -25.750896,
         "curr_lon": 28.192785,
-        "curr_lat": -25.75071,
+        "curr_lat": -25.750709,
         "prev_operating_status": null,
         "curr_operating_status": null,
         "prev_confidence": 0.9000980854034424,
@@ -16190,8 +16190,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          28.172938,
-          -25.738938
+          28.172937,
+          -25.738937
         ]
       },
       "properties": {
@@ -16207,8 +16207,8 @@
         "curr_basic_category": "storage_facility",
         "prev_lon": null,
         "prev_lat": null,
-        "curr_lon": 28.172938,
-        "curr_lat": -25.738938,
+        "curr_lon": 28.172937,
+        "curr_lat": -25.738937,
         "prev_operating_status": null,
         "curr_operating_status": null,
         "prev_confidence": null,
@@ -19458,7 +19458,7 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          28.187387,
+          28.187386,
           -25.743051
         ]
       },
@@ -19473,7 +19473,7 @@
         "curr_category": null,
         "prev_basic_category": "food_and_beverage_store",
         "curr_basic_category": null,
-        "prev_lon": 28.187387,
+        "prev_lon": 28.187386,
         "prev_lat": -25.743051,
         "curr_lon": null,
         "curr_lat": null,
@@ -20835,7 +20835,7 @@
         "type": "Point",
         "coordinates": [
           28.186092,
-          -25.753848
+          -25.753847
         ]
       },
       "properties": {
@@ -20852,7 +20852,7 @@
         "prev_lon": 28.18611,
         "prev_lat": -25.753936,
         "curr_lon": 28.186092,
-        "curr_lat": -25.753848,
+        "curr_lat": -25.753847,
         "prev_operating_status": null,
         "curr_operating_status": null,
         "prev_confidence": 0.430095374584198,
@@ -22899,7 +22899,7 @@
         "type": "Point",
         "coordinates": [
           28.179359,
-          -25.743563
+          -25.743562
         ]
       },
       "properties": {
@@ -22916,7 +22916,7 @@
         "prev_lon": null,
         "prev_lat": null,
         "curr_lon": 28.179359,
-        "curr_lat": -25.743563,
+        "curr_lat": -25.743562,
         "prev_operating_status": null,
         "curr_operating_status": null,
         "prev_confidence": null,
@@ -24446,7 +24446,7 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          28.18926,
+          28.189259,
           -25.747074
         ]
       },
@@ -24461,9 +24461,9 @@
         "curr_category": "education",
         "prev_basic_category": "college_university",
         "curr_basic_category": "education",
-        "prev_lon": 28.18926,
+        "prev_lon": 28.189259,
         "prev_lat": -25.747074,
-        "curr_lon": 28.18926,
+        "curr_lon": 28.189259,
         "curr_lat": -25.747074,
         "prev_operating_status": null,
         "curr_operating_status": null,
@@ -24504,7 +24504,7 @@
         "curr_category": "train_station",
         "prev_basic_category": "train_station",
         "curr_basic_category": "train_station",
-        "prev_lon": 28.189157,
+        "prev_lon": 28.189156,
         "prev_lat": -25.757941,
         "curr_lon": 28.189183,
         "curr_lat": -25.757988,
@@ -25306,7 +25306,7 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          28.202349,
+          28.202348,
           -25.751534
         ]
       },
@@ -25323,7 +25323,7 @@
         "curr_basic_category": "airport",
         "prev_lon": 28.20258,
         "prev_lat": -25.75146,
-        "curr_lon": 28.202349,
+        "curr_lon": 28.202348,
         "curr_lat": -25.751534,
         "prev_operating_status": null,
         "curr_operating_status": null,
@@ -30338,7 +30338,7 @@
         "type": "Point",
         "coordinates": [
           28.199051,
-          -25.746121
+          -25.74612
         ]
       },
       "properties": {
@@ -30355,7 +30355,7 @@
         "prev_lon": null,
         "prev_lat": null,
         "curr_lon": 28.199051,
-        "curr_lat": -25.746121,
+        "curr_lat": -25.74612,
         "prev_operating_status": null,
         "curr_operating_status": null,
         "prev_confidence": null,
