@@ -639,7 +639,7 @@ async function main(): Promise<void> {
     });
 
     // View switch: change types (shape + colour per class), before/after (the two releases either side of a divider),
-    // or history (release-by-release playback of the timeline, with movement trails).
+    // or history (playback of the timeline on release dates; records stay at their latest position until removed).
     const setVis = (ids: string[], on: boolean) => {
       for (const l of ids) map.setLayoutProperty(l, "visibility", on ? "visible" : "none");
     };
@@ -670,7 +670,6 @@ async function main(): Promise<void> {
           panel: $("playback"), play: $<HTMLButtonElement>("pb-play"), prev: $<HTMLButtonElement>("pb-prev"),
           next: $<HTMLButtonElement>("pb-next"), slider: $<HTMLInputElement>("pb-slider"), label: $("pb-label"),
           note: $("pb-note"), bars: document.getElementById("pb-bars") as unknown as SVGSVGElement,
-          trails: $<HTMLInputElement>("trails"),
         }, reducedMotion);
         map.on("mouseenter", HISTORY_CLICKABLE, () => { map.getCanvas().style.cursor = "pointer"; });
         map.on("mouseleave", HISTORY_CLICKABLE, () => { map.getCanvas().style.cursor = ""; });
@@ -690,7 +689,6 @@ async function main(): Promise<void> {
       });
     };
     for (const r of document.querySelectorAll<HTMLInputElement>('input[name="view"]')) r.addEventListener("change", applyView);
-    $<HTMLInputElement>("trails").addEventListener("change", applyView);
   };
 
   // Every map error is logged. Basemap tile errors keep the data visible and are explained as such; any other
