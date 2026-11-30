@@ -14,7 +14,7 @@ seven days, and a fix or a decision with its reason as soon as the problem is un
 
 | Version | Supported |
 |---|---|
-| 1.0.x (latest release) | yes |
+| 1.1.x (latest release) | yes |
 | earlier releases | no: upgrade to the latest release |
 
 ## Scope
