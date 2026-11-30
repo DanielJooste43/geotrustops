@@ -209,6 +209,61 @@ def test_timeline_changelogs_are_restored_with_their_change_sets(
     assert [i.change_type_partitions for i in inputs] == [("added", "unchanged")] * 2
 
 
+def _cache_without_change_sets(cfg: Config, store: Path, raw: Path, rel: str) -> Path:
+    """A changelog as `geotrustops fetch` leaves it: same file, manifest without change_type_partitions."""
+    out = changelog_path(raw, rel)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(store / f"places_changelog_{rel}.parquet", out)
+    manifest = {
+        "kind": "changelog",
+        "release": rel,
+        "extraction_bbox": cfg.extraction_bbox.as_dict(),
+        "row_count": 1,
+        "file": out.name,
+        "sha256": sha256(out),
+        "bytes": out.stat().st_size,
+    }
+    (out.parent / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return out
+
+
+@pytest.mark.parametrize("source", ["auto", "archive"])
+def test_cached_changelog_gets_its_change_sets_from_the_archive_when_s3_cannot_list_them(
+    tmp_path: Path, timeline_archive, source: str
+):
+    # Regression: a changelog fetched for a release pair has no change sets in its manifest; with S3 gone (auto) or
+    # not consulted (archive), the timeline must take them from the matching archive entry, not fail.
+    cfg, tcfg, store, manifest = timeline_archive
+    raw = tmp_path / "raw"
+    for rel in TL_RELEASES:
+        _cache_without_change_sets(cfg, store, raw, rel)
+    calls: list[str] = []
+    fetch_timeline(
+        cfg, tcfg, raw, source=source, archive=manifest, fetch_asset=_local(store, calls)
+    )
+    assert calls == []  # the cached files are kept, nothing is downloaded
+    inputs = load_inputs(cfg, tcfg, raw)
+    assert [i.change_type_partitions for i in inputs] == [("added", "unchanged")] * 2
+
+
+def test_cached_changelog_that_differs_from_the_archive_is_not_labelled(
+    tmp_path: Path, timeline_archive
+):
+    cfg, tcfg, store, manifest = timeline_archive
+    raw = tmp_path / "raw"
+    for rel in TL_RELEASES:
+        _cache_without_change_sets(cfg, store, raw, rel)
+    doc = json.loads(manifest.read_text(encoding="utf-8"))
+    doc["files"][-2]["sha256"] = "0" * 64  # the archive holds another version of the first release
+    manifest.write_text(json.dumps(doc), encoding="utf-8")
+    with pytest.raises(ExtractError, match="differs from the archived"):
+        fetch_timeline(
+            cfg, tcfg, raw, source="archive", archive=manifest, fetch_asset=_local(store)
+        )
+    m = json.loads((changelog_path(raw, TL_RELEASES[0]).parent / "manifest.json").read_text())
+    assert "change_type_partitions" not in m
+
+
 def test_timeline_s3_only_does_not_touch_the_archive(tmp_path: Path, timeline_archive):
     cfg, tcfg, store, manifest = timeline_archive
     calls: list[str] = []

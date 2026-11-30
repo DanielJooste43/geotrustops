@@ -256,8 +256,8 @@ class Archive:
         self._tag: str | None = None
         self._files: list[dict[str, Any]] = []
 
-    def restore(self, kind: str, release: str, bbox: BBox, out: Path) -> dict[str, Any]:
-        """Restore the archived file of this kind and release to `out` (size and SHA-256 checked)."""
+    def entry(self, kind: str, release: str) -> dict[str, Any]:
+        """The committed manifest entry for this kind and release (no download, no credentials)."""
         if self._tag is None:
             self._tag, self._files = load_archive(self._manifest)
         entry = next(
@@ -266,9 +266,15 @@ class Archive:
         )
         if entry is None:
             raise ExtractError(f"no archived {kind} for release {release} in the archive manifest")
+        return entry
+
+    def restore(self, kind: str, release: str, bbox: BBox, out: Path) -> dict[str, Any]:
+        """Restore the archived file of this kind and release to `out` (size and SHA-256 checked)."""
+        entry = self.entry(kind, release)
+        tag = str(self._tag)  # set by entry()
         if self._fetch_asset is None:
-            self._fetch_asset = _fetcher_from_env(self._tag)
-        return restore_from_archive(entry, self._tag, bbox, out, self._fetch_asset)
+            self._fetch_asset = _fetcher_from_env(tag)
+        return restore_from_archive(entry, tag, bbox, out, self._fetch_asset)
 
 
 def fetch(

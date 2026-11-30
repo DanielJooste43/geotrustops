@@ -145,28 +145,47 @@ def fetch_timeline(
     """
     con: duckdb.DuckDBPyConnection | None = None
     store = Archive(archive, fetch_asset)
+
+    def archived_change_sets(rel: str, m: dict[str, Any]) -> list[str]:
+        """The change sets recorded with the archived copy, only if it is the same file as the cached one."""
+        entry = store.entry("changelog", rel)
+        if entry.get("sha256") != m.get("sha256"):
+            raise ExtractError(
+                f"cached changelog {rel} differs from the archived one; "
+                "re-fetch it with --force to use the archived copy"
+            )
+        return list(entry["change_type_partitions"])
+
     try:
         for rel in tcfg.releases:
             out = changelog_path(raw_dir, rel)
             uri = cfg.changelog_uri.format(release=rel)
-            if source == "archive":
-                if out.exists() and not force:
-                    verify_manifest(out, cfg, "changelog", rel)
-                    print(f"skip: changelog {rel} present")
-                else:
-                    m = store.restore("changelog", rel, cfg.extraction_bbox, out)
-                    print(f"changelog {rel}: {m['row_count']} rows restored from the archive")
-                continue
             if out.exists() and not force:
                 m = verify_manifest(out, cfg, "changelog", rel)
-                if (
-                    "change_type_partitions" not in m
-                ):  # extract made by `fetch`: add the listing once
-                    con = con or s3_connection(cfg)
-                    m["change_type_partitions"] = _partitions(con, uri)
+                if "change_type_partitions" not in m:
+                    # An extract made by `fetch` for a release pair: add the change sets once, from S3's listing,
+                    # or from the archive entry for the same file when S3 cannot list them (or is not used).
+                    if source == "archive":
+                        parts = archived_change_sets(rel, m)
+                    else:
+                        try:
+                            con = con or s3_connection(cfg)
+                            parts = _partitions(con, uri)
+                        except (ExtractError, TimelineError, duckdb.Error) as exc:
+                            if source == "s3":
+                                raise
+                            print(
+                                f"S3 could not list changelog {rel} ({exc}); using the archive entry"
+                            )
+                            parts = archived_change_sets(rel, m)
+                    m["change_type_partitions"] = parts
                     mpath = out.parent / "manifest.json"
                     mpath.write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
                 print(f"skip: changelog {rel} present ({m['row_count']} rows)")
+                continue
+            if source == "archive":
+                m = store.restore("changelog", rel, cfg.extraction_bbox, out)
+                print(f"changelog {rel}: {m['row_count']} rows restored from the archive")
                 continue
             try:
                 con = con or s3_connection(cfg)
