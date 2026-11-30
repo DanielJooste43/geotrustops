@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import duckdb
 import pytest
 
 from geotrustops.cli import main
@@ -20,6 +22,23 @@ RAW = ROOT / "data" / "raw"
 INSIDE = (28.18, -25.74)  # a point well inside the AOI
 OUTSIDE = (28.30, -25.74)  # east of the AOI (east edge 28.205): outside the study area
 METRES_PER_DEG_LAT = 6371000 * 3.141592653589793 / 180  # ~111,195 m on the haversine sphere
+
+_duckdb_connect = duckdb.connect
+
+
+def _connect_without_arrow_lambdas(*args: Any, **kwargs: Any) -> duckdb.DuckDBPyConnection:
+    """A DuckDB connection that rejects the `x -> ...` lambda syntax, as DuckDB 2.0 does."""
+    con = _duckdb_connect(*args, **kwargs)
+    # A later DuckDB may drop the setting because it rejects arrow lambdas by default.
+    with contextlib.suppress(duckdb.Error):
+        con.execute("SET lambda_syntax = 'DISABLE_SINGLE_ARROW'")
+    return con
+
+
+@pytest.fixture(autouse=True)
+def _no_arrow_lambdas(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every query the tests run, in the package and the fixtures, must use `lambda x: ...` (DuckDB 2.0 syntax)."""
+    monkeypatch.setattr(duckdb, "connect", _connect_without_arrow_lambdas)
 
 
 def write_config(path: Path, **overrides: Any) -> Path:

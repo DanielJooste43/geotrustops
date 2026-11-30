@@ -94,7 +94,7 @@ def write_places(path: Path, places: list[dict[str, Any]], minimal: bool = False
                     basic_category,
                     confidence,
                     list_transform(list_zip(src_dataset, src_license),
-                                   x -> struct_pack(dataset := x[1], license := x[2])) AS sources
+                                   lambda x: struct_pack(dataset := x[1], license := x[2])) AS sources
                     {optional}
                 FROM f
             ) TO '{_q(path)}' (FORMAT parquet)
