@@ -14,7 +14,7 @@ requires-python = ">=3.12"
 license = { text = "MIT" }
 authors = [{ name = "Daniel Jooste" }]
 # Pinned exactly: an earlier prototype's tests broke across DuckDB versions (docs/engineering_review_log.md, item 1).
-dependencies = ["duckdb==1.4.2"]
+dependencies = ["duckdb==2.0.1"]
 
 [project.urls]
 Repository = "https://github.com/DanielJooste43/geotrustops"

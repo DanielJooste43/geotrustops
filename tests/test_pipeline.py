@@ -606,3 +606,15 @@ def test_arrow_lambdas_are_rejected_in_tests():
             con.sql("SELECT list_transform([1], x -> x + 1)").fetchall()
     finally:
         con.close()
+
+
+def test_coordinates_are_rounded_from_the_stored_double(build):
+    # Contract §5: 6 dp, rounded from the stored double. -25.7551195 is stored as -25.75511949999..., so the correct
+    # result is -25.755119; DuckDB 1.4.2's round() gave -25.75512 (a decimal tie rule), DuckDB 2.0 gives -25.755119.
+    lat = -25.7551195
+    code, out = build([place("a")], [place("a"), place("b", lat=lat)])
+    assert code == 0
+    features = json.loads((out / "changes.geojson").read_text(encoding="utf-8"))["features"]
+    b = next(f for f in features if f["properties"]["id"] == "b")
+    assert b["properties"]["curr_lat"] == round(lat, 6) == -25.755119
+    assert b["geometry"]["coordinates"][1] == -25.755119

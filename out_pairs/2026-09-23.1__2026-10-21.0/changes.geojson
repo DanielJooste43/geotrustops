@@ -1958,7 +1958,7 @@
         "type": "Point",
         "coordinates": [
           28.19072,
-          -25.747139
+          -25.747138
         ]
       },
       "properties": {
@@ -1975,7 +1975,7 @@
         "prev_lon": null,
         "prev_lat": null,
         "curr_lon": 28.19072,
-        "curr_lat": -25.747139,
+        "curr_lat": -25.747138,
         "prev_operating_status": null,
         "curr_operating_status": null,
         "prev_confidence": null,
@@ -2000,7 +2000,7 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          28.198063,
+          28.198062,
           -25.745938
         ]
       },
@@ -2017,7 +2017,7 @@
         "curr_basic_category": "shipping_or_delivery_service",
         "prev_lon": null,
         "prev_lat": null,
-        "curr_lon": 28.198063,
+        "curr_lon": 28.198062,
         "curr_lat": -25.745938,
         "prev_operating_status": null,
         "curr_operating_status": null,
@@ -8966,7 +8966,7 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          28.191155,
+          28.191154,
           -25.747606
         ]
       },
@@ -8983,7 +8983,7 @@
         "curr_basic_category": "government_office",
         "prev_lon": 28.191104,
         "prev_lat": -25.747608,
-        "curr_lon": 28.191155,
+        "curr_lon": 28.191154,
         "curr_lat": -25.747606,
         "prev_operating_status": null,
         "curr_operating_status": null,
@@ -9139,7 +9139,7 @@
         "type": "Point",
         "coordinates": [
           28.197691,
-          -25.745394
+          -25.745393
         ]
       },
       "properties": {
@@ -9156,7 +9156,7 @@
         "prev_lon": 28.196139,
         "prev_lat": -25.743074,
         "curr_lon": 28.197691,
-        "curr_lat": -25.745394,
+        "curr_lat": -25.745393,
         "prev_operating_status": null,
         "curr_operating_status": null,
         "prev_confidence": 0.8571943044662476,
@@ -16362,7 +16362,7 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          28.18926,
+          28.189259,
           -25.747074
         ]
       },
@@ -16377,9 +16377,9 @@
         "curr_category": "college_university",
         "prev_basic_category": "education",
         "curr_basic_category": "college_university",
-        "prev_lon": 28.18926,
+        "prev_lon": 28.189259,
         "prev_lat": -25.747074,
-        "curr_lon": 28.18926,
+        "curr_lon": 28.189259,
         "curr_lat": -25.747074,
         "prev_operating_status": null,
         "curr_operating_status": null,
@@ -19115,7 +19115,7 @@
         "type": "Point",
         "coordinates": [
           28.187523,
-          -25.74385
+          -25.743849
         ]
       },
       "properties": {
@@ -19130,9 +19130,9 @@
         "prev_basic_category": "rental_service",
         "curr_basic_category": "rental_service",
         "prev_lon": 28.187523,
-        "prev_lat": -25.74385,
+        "prev_lat": -25.743849,
         "curr_lon": 28.187523,
-        "curr_lat": -25.74385,
+        "curr_lat": -25.743849,
         "prev_operating_status": null,
         "curr_operating_status": "open",
         "prev_confidence": 0.9222823366522789,
@@ -22297,7 +22297,7 @@
         "type": "Point",
         "coordinates": [
           28.19578,
-          -25.74132
+          -25.741319
         ]
       },
       "properties": {
@@ -22314,7 +22314,7 @@
         "prev_lon": 28.19601,
         "prev_lat": -25.74126,
         "curr_lon": 28.19578,
-        "curr_lat": -25.74132,
+        "curr_lat": -25.741319,
         "prev_operating_status": null,
         "curr_operating_status": null,
         "prev_confidence": 0.3096023499965668,
