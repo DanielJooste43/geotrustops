@@ -2,8 +2,10 @@
 
 ## Reporting a vulnerability
 
-Please report security problems **privately**, through GitHub's private vulnerability reporting: on this
-repository, open **Security → Report a vulnerability**. Do not open a public issue for a security problem.
+Please report security problems **privately**, through GitHub's private vulnerability reporting:
+**[Report a vulnerability](https://github.com/DanielJooste43/geotrustops/security/advisories/new)** (you need to be
+signed in to GitHub; the same form is under **Security → Report a vulnerability**). Do not open a public issue for a
+security problem.
 
 Include what you found, how to reproduce it, and what it could affect. You will get an acknowledgement within
 seven days, and a fix or a decision with its reason as soon as the problem is understood.

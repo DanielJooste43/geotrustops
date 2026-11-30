@@ -17,8 +17,9 @@ requests, reviews and any other project space.
 
 ## Reporting
 
-Report a problem privately to the maintainer through GitHub: on this repository, open **Security → Report a
-vulnerability** and start the title with "Conduct:". Reports are kept confidential, acknowledged within seven days,
+Report a problem privately to the maintainer through GitHub's private report form,
+**[Report a vulnerability](https://github.com/DanielJooste43/geotrustops/security/advisories/new)** (also under
+**Security → Report a vulnerability**), and start the title with "Conduct:". Reports are kept confidential, acknowledged within seven days,
 and handled fairly, with the person reported given a chance to respond.
 
 ## What happens
