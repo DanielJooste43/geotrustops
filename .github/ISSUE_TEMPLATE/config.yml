@@ -1,5 +1,3 @@
+# Blank issues stay open for anything the two forms do not cover. Security reports need no link here: with private
+# vulnerability reporting on, GitHub adds "Report a security vulnerability" (to SECURITY.md) to the chooser itself.
 blank_issues_enabled: true
-contact_links:
-  - name: Report a security problem privately
-    url: https://github.com/DanielJooste43/geotrustops/security/advisories/new
-    about: Use private vulnerability reporting for anything security-related, not a public issue.
