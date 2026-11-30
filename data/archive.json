@@ -1,5 +1,5 @@
 {
-  "about": "SHA-256 manifest of the pinned extracts. The files are kept in a private archive (see README, Reproducibility); geotrustops fetch accepts a restored file only if it matches this manifest byte for byte.",
+  "about": "SHA-256 manifest of the pinned extracts: both releases of each pair, the changelog of every timeline release and the context layers behind out_triage/stack_causes.json. The files are kept in a private archive (see README, Reproducibility); geotrustops fetch accepts a restored file only if it matches this manifest byte for byte.",
   "archive_tag": "extracts-2026-11-23",
   "files": [
     {
@@ -76,7 +76,13 @@
       "sha256": "7e2e0287af00bec74d0d486d1b07fe7a168b3d6f19c471a653b6abd7af8a9873",
       "bytes": 259994,
       "extracted_utc": "2026-11-23T09:31:39+00:00",
-      "duckdb_version": "1.4.2"
+      "duckdb_version": "1.4.2",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ]
     },
     {
       "asset": "places_changelog_2026-11-18.0.parquet",
@@ -95,6 +101,750 @@
       "sha256": "a6f6f00fd5767b4e412b53525fe85d7274b68251e9ddd518bbdf4d70e7c51fb5",
       "bytes": 272588,
       "extracted_utc": "2026-11-23T08:53:49+00:00",
+      "duckdb_version": "1.4.2",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ]
+    },
+    {
+      "asset": "places_changelog_2024-07-22.0.parquet",
+      "kind": "changelog",
+      "release": "2024-07-22.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2024-07-22.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 4621,
+      "file": "places_changelog.parquet",
+      "sha256": "7d64259e578537ba3700c8cee7695d509dbb92d1f716496eed9463543fc78e9d",
+      "bytes": 107047,
+      "extracted_utc": "2026-11-25T12:37:50+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2024-08-20.0.parquet",
+      "kind": "changelog",
+      "release": "2024-08-20.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2024-08-20.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 4383,
+      "file": "places_changelog.parquet",
+      "sha256": "f6e152ce98cf7b37a4a3b2df1d301631144259a0f115b5d047f952c414898103",
+      "bytes": 100894,
+      "extracted_utc": "2026-11-25T12:38:14+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2024-09-18.0.parquet",
+      "kind": "changelog",
+      "release": "2024-09-18.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2024-09-18.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 8537,
+      "file": "places_changelog.parquet",
+      "sha256": "6a6bb5a304bc7efee20b8d99484e6cbd721c4bd04ad0490a422bc92458d318b8",
+      "bytes": 171010,
+      "extracted_utc": "2026-11-25T12:38:44+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2024-10-23.0.parquet",
+      "kind": "changelog",
+      "release": "2024-10-23.0",
+      "change_type_partitions": [
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2024-10-23.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 5977,
+      "file": "places_changelog.parquet",
+      "sha256": "bc32b5ca59090588e75bbfbd06a310553e19d3c4b0a5fdf2abf1f53053a078c0",
+      "bytes": 123706,
+      "extracted_utc": "2026-11-25T12:39:34+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2024-11-13.0.parquet",
+      "kind": "changelog",
+      "release": "2024-11-13.0",
+      "change_type_partitions": [
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2024-11-13.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 5977,
+      "file": "places_changelog.parquet",
+      "sha256": "bc32b5ca59090588e75bbfbd06a310553e19d3c4b0a5fdf2abf1f53053a078c0",
+      "bytes": 123706,
+      "extracted_utc": "2026-11-25T12:39:57+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2024-12-18.0.parquet",
+      "kind": "changelog",
+      "release": "2024-12-18.0",
+      "change_type_partitions": [
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2024-12-18.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 5977,
+      "file": "places_changelog.parquet",
+      "sha256": "bc32b5ca59090588e75bbfbd06a310553e19d3c4b0a5fdf2abf1f53053a078c0",
+      "bytes": 123706,
+      "extracted_utc": "2026-11-25T12:40:33+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2025-01-22.0.parquet",
+      "kind": "changelog",
+      "release": "2025-01-22.0",
+      "change_type_partitions": [
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2025-01-22.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 5977,
+      "file": "places_changelog.parquet",
+      "sha256": "bc32b5ca59090588e75bbfbd06a310553e19d3c4b0a5fdf2abf1f53053a078c0",
+      "bytes": 123706,
+      "extracted_utc": "2026-11-25T12:40:56+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2025-02-19.0.parquet",
+      "kind": "changelog",
+      "release": "2025-02-19.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2025-02-19.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 9468,
+      "file": "places_changelog.parquet",
+      "sha256": "22152af7836fae9034340cdda1c1ffbb25d25885c8807f67fca91aa5acc77cdf",
+      "bytes": 189442,
+      "extracted_utc": "2026-11-25T12:41:16+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2025-03-19.1.parquet",
+      "kind": "changelog",
+      "release": "2025-03-19.1",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2025-03-19.1/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 8979,
+      "file": "places_changelog.parquet",
+      "sha256": "ed7dba97da8254ba0a019bab99a7e4f33720351b77041f965ba2ca62d1f514ce",
+      "bytes": 185788,
+      "extracted_utc": "2026-11-25T12:42:25+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2025-04-23.0.parquet",
+      "kind": "changelog",
+      "release": "2025-04-23.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2025-04-23.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 8308,
+      "file": "places_changelog.parquet",
+      "sha256": "f639d95b8a0431bfa71fbc010576f25f7730b36f56709933f6b67ad9acd234b5",
+      "bytes": 184671,
+      "extracted_utc": "2026-11-25T12:43:06+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2025-05-21.0.parquet",
+      "kind": "changelog",
+      "release": "2025-05-21.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2025-05-21.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 7412,
+      "file": "places_changelog.parquet",
+      "sha256": "65e5d20b1fe6fc9471f4f47e1d8afd59598576e3b9f352ff5b97cf10a8602ee7",
+      "bytes": 166113,
+      "extracted_utc": "2026-11-25T12:43:45+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2025-07-23.0.parquet",
+      "kind": "changelog",
+      "release": "2025-07-23.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2025-07-23.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 7318,
+      "file": "places_changelog.parquet",
+      "sha256": "0245c7482aee739de95e139fbcc2c1ad1d4a9fae914eb50270a00bba36a16628",
+      "bytes": 225150,
+      "extracted_utc": "2026-11-25T12:44:24+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2025-08-20.0.parquet",
+      "kind": "changelog",
+      "release": "2025-08-20.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2025-08-20.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 7504,
+      "file": "places_changelog.parquet",
+      "sha256": "fbbedc4cc496d782d742bfc153ff0d5b3d7ebc9c26bda25b9020e25bb3bb085b",
+      "bytes": 230963,
+      "extracted_utc": "2026-11-25T12:44:58+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2025-08-20.1.parquet",
+      "kind": "changelog",
+      "release": "2025-08-20.1",
+      "change_type_partitions": [
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2025-08-20.1/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 7006,
+      "file": "places_changelog.parquet",
+      "sha256": "0dc0889fd19801f3be37aed91e645bb6a3e723081b60ab65f3dd8050eb1a079c",
+      "bytes": 214403,
+      "extracted_utc": "2026-11-25T12:45:37+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2025-09-24.0.parquet",
+      "kind": "changelog",
+      "release": "2025-09-24.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2025-09-24.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 7699,
+      "file": "places_changelog.parquet",
+      "sha256": "c591c0d6108bcf8e19f8333d9b604633703fd15cefffd942164b275d8c8ccc14",
+      "bytes": 236120,
+      "extracted_utc": "2026-11-25T12:46:08+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2025-10-22.0.parquet",
+      "kind": "changelog",
+      "release": "2025-10-22.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2025-10-22.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 8202,
+      "file": "places_changelog.parquet",
+      "sha256": "b6d3c19d7e88f9392aa665b9cad4557340f8697dc02dfa0555ffbe2e929f5888",
+      "bytes": 251135,
+      "extracted_utc": "2026-11-25T12:46:43+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2025-11-19.0.parquet",
+      "kind": "changelog",
+      "release": "2025-11-19.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2025-11-19.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 8763,
+      "file": "places_changelog.parquet",
+      "sha256": "4d592a696cf0ee12ee2592f279903b1be148c60c3aeee946172deda5301256be",
+      "bytes": 268756,
+      "extracted_utc": "2026-11-25T12:47:29+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2025-12-17.0.parquet",
+      "kind": "changelog",
+      "release": "2025-12-17.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2025-12-17.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 7943,
+      "file": "places_changelog.parquet",
+      "sha256": "9136b1c28c254188348aa9b4072a754cc2c100e46ec020a6ab4496249df0b2b4",
+      "bytes": 243258,
+      "extracted_utc": "2026-11-25T12:48:15+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2026-01-21.0.parquet",
+      "kind": "changelog",
+      "release": "2026-01-21.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2026-01-21.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 7945,
+      "file": "places_changelog.parquet",
+      "sha256": "0f97ef79a9d0e10ad0400c5a80588636c316e53931797ee05eeffdeaf6c0ce30",
+      "bytes": 243316,
+      "extracted_utc": "2026-11-25T12:48:46+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2026-02-18.0.parquet",
+      "kind": "changelog",
+      "release": "2026-02-18.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2026-02-18.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 7556,
+      "file": "places_changelog.parquet",
+      "sha256": "5227c3373a05275cf62cb0d339887894bb82caf07659c817542442f67cf6cea8",
+      "bytes": 231199,
+      "extracted_utc": "2026-11-25T12:49:16+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2026-03-18.0.parquet",
+      "kind": "changelog",
+      "release": "2026-03-18.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2026-03-18.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 8800,
+      "file": "places_changelog.parquet",
+      "sha256": "7cfed91a31937d2d91cb342031732fdc0e5e7ab7b418abf18990db5789f6a6bd",
+      "bytes": 276910,
+      "extracted_utc": "2026-11-25T12:50:26+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2026-04-15.0.parquet",
+      "kind": "changelog",
+      "release": "2026-04-15.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2026-04-15.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 8544,
+      "file": "places_changelog.parquet",
+      "sha256": "aaf2f9d3676a034064c604c3409b6bccd3c724e82f67be0ccdeef0f042c26726",
+      "bytes": 269231,
+      "extracted_utc": "2026-11-25T12:50:56+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2026-05-20.0.parquet",
+      "kind": "changelog",
+      "release": "2026-05-20.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2026-05-20.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 8276,
+      "file": "places_changelog.parquet",
+      "sha256": "3cbd33ce7d442361c0055b9f139ad5b17bce07f8c67a063175efc121959eb324",
+      "bytes": 259841,
+      "extracted_utc": "2026-11-25T12:51:16+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2026-06-17.0.parquet",
+      "kind": "changelog",
+      "release": "2026-06-17.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2026-06-17.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 7828,
+      "file": "places_changelog.parquet",
+      "sha256": "2fa92559b8a99ea4b6cfc81881085105513dd00a503c9514d6d7d14071592e42",
+      "bytes": 245816,
+      "extracted_utc": "2026-11-25T12:51:36+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2026-07-22.0.parquet",
+      "kind": "changelog",
+      "release": "2026-07-22.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2026-07-22.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 8978,
+      "file": "places_changelog.parquet",
+      "sha256": "39619f2204e74fa708d38c6c0b632aeca5369f00075d8018b43e4ae215ab6da8",
+      "bytes": 282937,
+      "extracted_utc": "2026-11-25T12:51:56+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2026-08-19.0.parquet",
+      "kind": "changelog",
+      "release": "2026-08-19.0",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2026-08-19.0/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 8378,
+      "file": "places_changelog.parquet",
+      "sha256": "bfe202805a9c2c4912ca4535585a70fdc45a3bbb14903d9b14af93af077d6e7e",
+      "bytes": 264292,
+      "extracted_utc": "2026-11-25T12:52:26+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "places_changelog_2026-09-23.1.parquet",
+      "kind": "changelog",
+      "release": "2026-09-23.1",
+      "change_type_partitions": [
+        "added",
+        "data_changed",
+        "removed",
+        "unchanged"
+      ],
+      "source_uri": "s3://overturemaps-us-west-2/changelog/2026-09-23.1/theme=places/type=place/*/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 7954,
+      "file": "places_changelog.parquet",
+      "sha256": "b61c3c8135401a775732c9e6d64fc11d379c2af6ad914a0876046f3e0b17d7b2",
+      "bytes": 249944,
+      "extracted_utc": "2026-11-25T12:53:13+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "context_division_2026-11-18.0.parquet",
+      "kind": "context:division",
+      "release": "2026-11-18.0",
+      "licence": "ODbL-1.0",
+      "source_uri": "s3://overturemaps-us-west-2/release/2026-11-18.0/theme=divisions/type=division/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 14,
+      "file": "data.parquet",
+      "sha256": "73a98798f1df7ceff85ed75d06a3b26c9b974fe9edf6b3778b05564f2f33bfa0",
+      "bytes": 2362,
+      "extracted_utc": "2026-11-24T14:14:39+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "context_building_2026-11-18.0.parquet",
+      "kind": "context:building",
+      "release": "2026-11-18.0",
+      "licence": "ODbL-1.0",
+      "source_uri": "s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 11305,
+      "file": "data.parquet",
+      "sha256": "2e2d1b726134989905cf11b9cdd47dde7f209cbf8bb544d407498ffdbe43ae1b",
+      "bytes": 1534909,
+      "extracted_utc": "2026-11-24T14:14:49+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "context_connector_2026-11-18.0.parquet",
+      "kind": "context:connector",
+      "release": "2026-11-18.0",
+      "licence": "ODbL-1.0",
+      "source_uri": "s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 6702,
+      "file": "data.parquet",
+      "sha256": "da805bcb3b4c85e2d4532f8efb98c4e85f1d2b14c824317a4c0a62b338ec84ff",
+      "bytes": 302446,
+      "extracted_utc": "2026-11-24T14:17:27+00:00",
+      "duckdb_version": "1.4.2"
+    },
+    {
+      "asset": "context_segment_2026-11-18.0.parquet",
+      "kind": "context:segment",
+      "release": "2026-11-18.0",
+      "licence": "ODbL-1.0",
+      "source_uri": "s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/*.parquet",
+      "extraction_bbox": {
+        "west": 28.157999999999998,
+        "south": -25.768,
+        "east": 28.215,
+        "north": -25.721999999999998
+      },
+      "filter": "Overture bbox struct overlaps extraction_bbox",
+      "row_count": 5118,
+      "file": "data.parquet",
+      "sha256": "99bcecdd4ccbd8b05a202546af3ce76cf8bc554ebf96a7a6fa05a1e332d4f7cf",
+      "bytes": 601707,
+      "extracted_utc": "2026-11-24T14:17:42+00:00",
       "duckdb_version": "1.4.2"
     }
   ]

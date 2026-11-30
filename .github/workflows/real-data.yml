@@ -2,7 +2,8 @@ name: real-data
 
 # Weekly check that the published outputs still follow from the hash-pinned inputs:
 # restore the pinned extracts, run the full suite including real-data tests, rebuild both
-# release pairs and require them to match the committed outputs byte for byte.
+# release pairs, the release timeline and the quality-flag file, and require them to match
+# the committed outputs byte for byte.
 # Never runs on pull requests, so the archive token is not exposed to forks.
 on:
   schedule:
@@ -37,6 +38,9 @@ jobs:
         run: |
           geotrustops fetch --source archive
           geotrustops --config config/pair_sep_oct.json fetch --source archive
+          geotrustops timeline --fetch --source archive --out "$RUNNER_TEMP/timeline"
+          # Context layers of the release behind out_triage/stack_causes.json (ODbL, archived for it only).
+          python scripts/investigate/fetch_context_layers.py --source archive 2026-11-18.0
 
       # -rs lists any skipped test with its reason, so a silently skipped real-data test shows.
       - name: pytest (including real-data tests)
@@ -61,8 +65,13 @@ jobs:
               print(f"| {pair} | {counts} | {holds}/{len(s['reconciliation'])} hold | {mismatches} |")
           EOF
 
+      - name: Rebuild the release timeline and the quality-flag file
+        run: |
+          geotrustops timeline
+          python scripts/investigate/stack_causes.py --export
+
       - name: Compare with the committed outputs (must be byte-identical)
-        run: git diff --stat --exit-code -- out out_pairs
+        run: git diff --stat --exit-code -- out out_pairs out_timeline out_triage
 
       # Only outputs that are already public in this repository; never data/raw.
       - name: Upload QA reports and summaries
