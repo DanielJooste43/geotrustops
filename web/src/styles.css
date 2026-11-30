@@ -168,7 +168,6 @@ code, .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; fo
 
 /* History view and playback */
 .history-legend { margin-top: 12px; }
-.trail-swatch { width: 18px; height: 2px; flex: none; background: var(--moved); border-radius: 1px; }
 .playback {
   position: absolute; left: 16px; bottom: 40px; width: min(560px, calc(100% - 32px)); z-index: 2;
   background: rgb(17 28 43 / 0.94); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px;

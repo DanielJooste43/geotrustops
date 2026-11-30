@@ -169,7 +169,7 @@ is not a second copy of Overture, so it follows the same idea as Overture's own 
 ## Web map
 
 `web/` is a one-screen map of the exported files: change records by type (shape and colour), a before/after divider
-between the two releases, a history view that plays the record history back release by release, quality flags for
+between the two releases, a history view that plays the record history back on release dates, quality flags for
 stacked places, a record panel with previous and current values, positions and the record's position by release, a
 keyboard-accessible records list, and a provenance panel with release ids, input checksums, reconciliation and the
 changelog cross-check.

@@ -1,25 +1,28 @@
-// Release-history playback and movement trails (data contract §12).
+// Release-history playback (data contract §12).
 // Inputs: the validated timeline (out_timeline/timeline.json). Every count shown comes from its per-release rows;
-// the browser only selects which events to draw for the chosen release (ADR 0004).
-// Honesty rules: timing is per release, so a moved record steps from its last-seen position to its new one; the
-// short ease between them is drawn as motion between two release positions, never as an observed path, and is
-// skipped when reduced motion is requested or trails are off. Releases without published changes are marked, not shown as zero.
+// the browser only selects which records to draw for the chosen release (ADR 0004).
+// Honesty rules: playback runs on release dates, so a longer gap between releases (for example the missing June 2025
+// changelog) plays as a longer interval, not a stall. Positions are per release: a record steps from one release
+// position to the next, with no drawn path between them. Once seen, a record stays at its latest position until the
+// release that removes it. Releases without published changes are marked, not shown as zero. Reduced motion: playback
+// steps one release at a time at a fixed pace and never starts by itself.
 import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
-import type { Feature, FeatureCollection } from "geojson";
-import { TIMELINE_KINDS, type Timeline, type TimelineEvent } from "./contract";
+import type { FeatureCollection } from "geojson";
+import type { Timeline, TimelineEvent } from "./contract";
+import { MOVED, REMOVED, ReleaseClock, byRelease, presentAt } from "./history";
 
-export const HISTORY_LAYERS = ["tl-trail", "tl-glow", "tl-core"];
+export const HISTORY_LAYERS = ["tl-glow", "tl-core"];
 /** Marker layers that can be clicked; each feature carries `rid`, the record's index into timeline.ids. */
 export const HISTORY_CLICKABLE = ["tl-core", "tl-glow"];
 const GLOW = "#e879f9";
-const TRAIL = "#fbbf24";
-const FADE = [0.34, 0.16, 0.07]; // glow opacity by age in releases: the current release, then the two before
-const STEP_MS = 1400; // time per release while playing
-const EASE_MS = 900; // a moved record eases from its last-seen to its new position
-const MOVED = TIMELINE_KINDS.indexOf("position_changed");
+const MOVE_CORE = "#fbbf24";
+const GLOW_CURRENT = 0.34; // records with an event in the shown release
+const GLOW_STEADY = 0.1; // records carried forward from earlier releases
+const PLAY_MS = 40_000; // the whole series (first to last release date) plays in about this time
+const STEP_MS = 1400; // reduced motion: time per release
+const BAR_DAYS = 20; // bar width in days: monthly releases leave a small gap, longer gaps a wider one
 
 const fmt = new Intl.NumberFormat("en-ZA");
-const empty = (): FeatureCollection => ({ type: "FeatureCollection", features: [] });
 
 export interface PlaybackDom {
   panel: HTMLElement;
@@ -30,14 +33,16 @@ export interface PlaybackDom {
   label: HTMLElement;
   note: HTMLElement;
   bars: SVGSVGElement;
-  trails: HTMLInputElement;
 }
 
 export class Playback {
   private frame: number;
+  private day: number;
+  private playing = false;
+  private raf: number | null = null;
   private timer: number | null = null;
-  private anim: number | null = null;
-  private readonly byRelease: TimelineEvent[][];
+  private readonly grouped: TimelineEvent[][];
+  private readonly clock: ReleaseClock;
 
   constructor(
     private readonly map: MapLibreMap,
@@ -45,135 +50,106 @@ export class Playback {
     private readonly dom: PlaybackDom,
     private readonly reducedMotion: boolean,
   ) {
-    this.byRelease = tl.releases.map(() => []);
-    for (const e of tl.events) this.byRelease[e[0]]!.push(e);
+    this.grouped = byRelease(tl.events, tl.releases.length);
+    this.clock = new ReleaseClock(tl.releases);
     this.frame = tl.releases.length - 1;
+    this.day = this.clock.span;
     this.addLayers();
     this.renderBars();
     const last = String(tl.releases.length - 1);
     dom.slider.min = "0";
     dom.slider.max = last;
     dom.slider.step = "1";
-    dom.slider.addEventListener("input", () => { this.stop(); this.show(Number(dom.slider.value), false); });
-    dom.prev.addEventListener("click", () => { this.stop(); this.show(Math.max(0, this.frame - 1), true); });
-    dom.next.addEventListener("click", () => { this.stop(); this.show(Math.min(tl.releases.length - 1, this.frame + 1), true); });
-    dom.play.addEventListener("click", () => (this.timer === null ? this.start() : this.stop()));
-    dom.trails.addEventListener("change", () => this.show(this.frame, false));
-    this.show(this.frame, false);
+    dom.slider.addEventListener("input", () => { this.stop(); this.goTo(Number(dom.slider.value)); });
+    dom.prev.addEventListener("click", () => { this.stop(); this.goTo(Math.max(0, this.frame - 1)); });
+    dom.next.addEventListener("click", () => { this.stop(); this.goTo(Math.min(tl.releases.length - 1, this.frame + 1)); });
+    dom.play.addEventListener("click", () => (this.playing ? this.stop() : this.start()));
+    this.show(this.frame);
   }
 
   private addLayers(): void {
     const m = this.map;
-    m.addSource("tl-events", { type: "geojson", data: empty() });
-    m.addSource("tl-trails", { type: "geojson", data: empty() });
-    m.addLayer({
-      id: "tl-trail", type: "line", source: "tl-trails", layout: { visibility: "none", "line-cap": "round" },
-      paint: {
-        "line-color": TRAIL,
-        "line-width": ["case", ["==", ["get", "age"], 0], 2, 1],
-        "line-opacity": ["match", ["get", "age"], 0, 0.9, 1, 0.35, 0.15],
-      },
-    });
+    m.addSource("tl-events", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
     m.addLayer({
       id: "tl-glow", type: "circle", source: "tl-events", layout: { visibility: "none" },
       paint: {
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 7, 15, 13, 18, 26],
         "circle-color": GLOW,
-        "circle-opacity": ["match", ["get", "age"], 0, FADE[0]!, 1, FADE[1]!, FADE[2]!],
+        "circle-opacity": ["case", ["get", "current"], GLOW_CURRENT, GLOW_STEADY],
         "circle-blur": 1,
       },
     });
     m.addLayer({
       id: "tl-core", type: "circle", source: "tl-events", layout: { visibility: "none" },
-      filter: ["==", ["get", "age"], 0],
+      filter: ["get", "current"],
       paint: {
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 1.6, 15, 2.6, 18, 4.5],
-        "circle-color": ["case", ["get", "moved"], TRAIL, "#fdf4ff"],
-        "circle-opacity": 0.95,
+        "circle-color": ["case", ["get", "moved"], MOVE_CORE, "#fdf4ff"],
+        "circle-opacity": ["case", ["get", "removed"], 0.45, 0.95],
       },
     });
   }
 
   setVisible(on: boolean): void {
-    for (const l of HISTORY_LAYERS) {
-      const vis = on && (l !== "tl-trail" || this.dom.trails.checked);
-      this.map.setLayoutProperty(l, "visibility", vis ? "visible" : "none");
-    }
+    for (const l of HISTORY_LAYERS) this.map.setLayoutProperty(l, "visibility", on ? "visible" : "none");
     this.dom.panel.hidden = !on;
     if (!on) this.stop();
   }
 
   private start(): void {
-    if (this.frame >= this.tl.releases.length - 1) this.show(0, false);
+    if (this.frame >= this.tl.releases.length - 1) this.goTo(0);
+    this.playing = true;
     this.dom.play.textContent = "Pause";
     this.dom.play.setAttribute("aria-pressed", "true");
-    this.timer = window.setInterval(() => {
-      if (this.frame >= this.tl.releases.length - 1) return this.stop();
-      this.show(this.frame + 1, true);
-    }, STEP_MS);
+    if (this.reducedMotion) {
+      this.timer = window.setInterval(() => {
+        if (this.frame >= this.tl.releases.length - 1) return this.stop();
+        this.goTo(this.frame + 1);
+      }, STEP_MS);
+      return;
+    }
+    const daysPerMs = this.clock.span / PLAY_MS;
+    let last = performance.now();
+    const tick = (now: number) => {
+      this.day = Math.min(this.clock.span, this.day + (now - last) * daysPerMs);
+      last = now;
+      const i = this.clock.releaseAt(this.day);
+      if (i !== this.frame) this.show(i);
+      if (this.day >= this.clock.span) return this.stop();
+      this.raf = requestAnimationFrame(tick);
+    };
+    this.raf = requestAnimationFrame(tick);
   }
 
   stop(): void {
+    if (this.raf !== null) cancelAnimationFrame(this.raf);
     if (this.timer !== null) window.clearInterval(this.timer);
+    this.raf = null;
     this.timer = null;
+    this.playing = false;
     this.dom.play.textContent = "Play";
     this.dom.play.setAttribute("aria-pressed", "false");
   }
 
-  /** Draws release i: its events and moves are brightest, those of the two releases before fade out. */
-  private show(i: number, animate: boolean): void {
+  /** Sets the clock to the date of release i and draws it. */
+  private goTo(i: number): void {
+    this.day = this.clock.days[i]!;
+    this.show(i);
+  }
+
+  /** Draws release i: every record seen so far at its latest position; this release's records brighter. */
+  private show(i: number): void {
     this.frame = i;
     this.dom.slider.value = String(i);
-    if (this.anim !== null) cancelAnimationFrame(this.anim);
-    const trailsOn = this.dom.trails.checked;
-    const points = (t: number): FeatureCollection => {
-      const features: Feature[] = [];
-      for (let age = 2; age >= 0; age--) {
-        for (const e of this.byRelease[i - age] ?? []) {
-          const moved = e[1] === MOVED;
-          let lon = e[3];
-          let lat = e[4];
-          if (age === 0 && moved && t < 1 && e[6] !== null && e[7] !== null) {
-            lon = e[6] + (e[3] - e[6]) * t;
-            lat = e[7] + (e[4] - e[7]) * t;
-          }
-          features.push({
-            type: "Feature", properties: { age, moved, rid: e[2] }, geometry: { type: "Point", coordinates: [lon, lat] },
-          });
-        }
-      }
-      return { type: "FeatureCollection", features };
+    const data: FeatureCollection = {
+      type: "FeatureCollection",
+      features: presentAt(this.grouped, i).map((p) => ({
+        type: "Feature",
+        properties: { rid: p.rid, current: p.current, moved: p.current && p.kind === MOVED, removed: p.current && p.kind === REMOVED },
+        geometry: { type: "Point", coordinates: [p.lon, p.lat] },
+      })),
     };
-    const trails: Feature[] = [];
-    if (trailsOn) {
-      for (let r = Math.max(0, i - 2); r <= i; r++) { // same fade window as the glow; a record's full trail is in its details
-        for (const e of this.byRelease[r]!) {
-          if (e[1] !== MOVED || e[6] === null || e[7] === null) continue;
-          trails.push({
-            type: "Feature", properties: { age: i - r },
-            geometry: { type: "LineString", coordinates: [[e[6], e[7]], [e[3], e[4]]] },
-          });
-        }
-      }
-    }
-    this.map.getSource<GeoJSONSource>("tl-trails")?.setData({ type: "FeatureCollection", features: trails });
-    this.map.setLayoutProperty("tl-trail", "visibility", trailsOn && !this.dom.panel.hidden ? "visible" : "none");
-    const src = this.map.getSource<GeoJSONSource>("tl-events");
-    if (animate && trailsOn && !this.reducedMotion && this.byRelease[i]!.some((e) => e[1] === MOVED)) {
-      const t0 = performance.now();
-      let lastDraw = 0;
-      const tick = (now: number) => {
-        const t = Math.min(1, (now - t0) / EASE_MS);
-        if (now - lastDraw > 50 || t === 1) { // ~20 updates per second keeps large releases smooth enough
-          src?.setData(points(1 - (1 - t) * (1 - t)));
-          lastDraw = now;
-        }
-        this.anim = t < 1 ? requestAnimationFrame(tick) : null;
-      };
-      this.anim = requestAnimationFrame(tick);
-    } else {
-      src?.setData(points(1));
-    }
+    this.map.getSource<GeoJSONSource>("tl-events")?.setData(data);
     this.renderLabel();
     this.highlightBar();
   }
@@ -200,28 +176,30 @@ export class Playback {
     this.dom.note.hidden = notes.length === 0;
   }
 
+  /** One bar per release, placed by its date, so a longer gap between releases shows as a wider space. */
   private renderBars(): void {
     const svg = this.dom.bars;
     const ns = "http://www.w3.org/2000/svg";
-    const n = this.tl.releases.length;
+    const w = this.clock.span + BAR_DAYS;
     const totals = this.tl.releases.map((r) => r.added + r.removed + r.position_changed);
     const max = Math.max(...totals, 1);
-    svg.setAttribute("viewBox", `0 0 ${n * 10} 40`);
+    svg.setAttribute("viewBox", `0 0 ${w} 40`);
     svg.setAttribute("preserveAspectRatio", "none");
     svg.replaceChildren();
     this.tl.releases.forEach((r, i) => {
+      const x = this.clock.days[i]!;
       if (!r.changes_published) {
         const tick = document.createElementNS(ns, "rect"); // a marker, not a zero bar
-        tick.setAttribute("x", String(i * 10 + 3)); tick.setAttribute("y", "36");
-        tick.setAttribute("width", "4"); tick.setAttribute("height", "4");
+        tick.setAttribute("x", String(x + BAR_DAYS / 4)); tick.setAttribute("y", "36");
+        tick.setAttribute("width", String(BAR_DAYS / 2)); tick.setAttribute("height", "4");
         tick.setAttribute("class", "unpublished");
         svg.append(tick);
         return;
       }
       const h = Math.max(1, (totals[i]! / max) * 36);
       const bar = document.createElementNS(ns, "rect");
-      bar.setAttribute("x", String(i * 10 + 1)); bar.setAttribute("y", String(40 - h));
-      bar.setAttribute("width", "8"); bar.setAttribute("height", String(h));
+      bar.setAttribute("x", String(x)); bar.setAttribute("y", String(40 - h));
+      bar.setAttribute("width", String(BAR_DAYS)); bar.setAttribute("height", String(h));
       svg.append(bar);
     });
   }

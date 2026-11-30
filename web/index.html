@@ -53,18 +53,18 @@
             <div class="history-legend" id="history-legend" hidden>
               <p class="legend-row"><span class="glow-swatch" aria-hidden="true"></span>
                 How stable are the records? Each release since July 2024, from Overture's changelogs: records added,
-                removed or with a changed position (any change of 1 m or more, not the 25 m "moved" class above). The
-                two releases before the chosen one fade out; position changes have an amber core. A record that keeps
-                changing position is worth a manual look. Select a glow to see its positions by release.</p>
-              <label class="filter"><input type="checkbox" id="trails" checked />
-                <span class="trail-swatch" aria-hidden="true"></span> <span class="name">Movement trails</span></label>
+                removed or with a changed position (any change of 1 m or more, not the 25 m "moved" class above). Once
+                a record appears it stays at its latest position until the release that removes it; the chosen
+                release's records glow brighter, position changes have an amber core. A record that keeps changing
+                position is worth a manual look. Select a glow to see its positions by release.</p>
               <p class="note small" id="history-status" aria-live="polite"></p>
               <details class="about">
-                <summary>About the trails and dates</summary>
-                <p class="note small">Each line joins a record's last-seen position to its position in the chosen
-                  release (or one of the two before it); a record's full trail is listed in its details. Overture's
-                  changelogs give positions per release, not dates within it, so the lines are steps between
-                  releases, not observed paths.</p>
+                <summary>About the timing</summary>
+                <p class="note small">Playback runs on release dates, so a longer gap between releases (there is no
+                  June 2025 changelog) plays as a longer pause, and the bars below the slider are spaced the same way.
+                  Two releases published on the same day (2025-08-20.0 and .1) are shown one after the other.
+                  Overture's changelogs give positions per release, not dates within it, so a record steps from one
+                  release position to the next; its full list of positions is in its details.</p>
                 <p class="note small" id="history-credit"></p>
               </details>
             </div>
