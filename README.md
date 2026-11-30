@@ -241,29 +241,32 @@ What each of these caught is in [`docs/engineering_review_log.md`](docs/engineer
 
 ## Stack
 
-Python 3.12, DuckDB 1.4.2 (SQL, `spatial`, `httpfs`), GeoParquet on S3, pytest, ruff, mypy (strict), TypeScript,
+Python 3.12, DuckDB (SQL, `spatial`, `httpfs`), GeoParquet on S3, pytest, ruff, mypy (strict), TypeScript,
 MapLibre GL JS, GitHub Actions and Pages.
 
 ## Third-party tools and services
 
 Each was checked against its own licence before use. Only MapLibre GL JS is shipped to visitors of the web map,
-with its licence.
+with its licence. Exact versions are pinned in [`pyproject.toml`](pyproject.toml),
+[`web/package-lock.json`](web/package-lock.json) and the workflow files (Actions by commit SHA); monthly update pull
+requests change them there, and a dependency with a new licence is checked before such an update is merged.
 
 | Component | Used for | Licence |
 |---|---|---|
-| DuckDB 1.4.2 and its `spatial` / `httpfs` extensions | SQL engine, geometry, S3 reads | MIT |
+| DuckDB and its `spatial` / `httpfs` extensions | SQL engine, geometry, S3 reads | MIT |
 | Python 3.12 | runtime | PSF-2.0 |
 | hatchling | build backend | MIT |
-| pytest 9.2.0, pytest-cov 7.1.0 | tests, coverage | MIT |
-| ruff 0.17.6 | lint and formatting | MIT |
-| mypy 2.4.1 | static type checking | MIT (some bundled files PSF-2.0) |
-| GitHub Actions: `actions/checkout` v7.0.1, `actions/setup-python` v7.1.0, `actions/setup-node` v7.1.0, `actions/upload-artifact` v7.0.2 | CI (pinned to commit SHAs) | MIT |
-| GitHub Actions: `actions/configure-pages` v6.0.0, `actions/upload-pages-artifact` v5.0.0, `actions/deploy-pages` v5.0.1 | web map deployment (pinned to commit SHAs) | MIT |
+| pytest, pytest-cov | tests, coverage | MIT |
+| ruff | lint and formatting | MIT |
+| mypy | static type checking | MIT (some bundled files PSF-2.0) |
+| GitHub Actions: `actions/checkout`, `actions/setup-python`, `actions/setup-node`, `actions/upload-artifact` | CI (pinned to commit SHAs) | MIT |
+| GitHub Actions: `actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages` | web map deployment (pinned to commit SHAs) | MIT |
 | GitHub Pages | hosting of the web map | GitHub Terms of Service; data licences as above |
+| Dependabot (GitHub) | monthly grouped version-update pull requests for Python, web and Actions dependencies ([`.github/dependabot.yml`](.github/dependabot.yml)); nothing installed, no cost | GitHub Terms of Service |
 | Overture Maps data via AWS Open Data | source data | see [DATA_LICENSE.md](DATA_LICENSE.md) |
 | Overture divisions, buildings and transportation themes | context layers for the quality-triage checks; layers not redistributed, derived results in `out_triage/` | ODbL 1.0; see [DATA_LICENSE.md](DATA_LICENSE.md) |
-| MapLibre GL JS 6.17.0 | web map rendering (shipped) | BSD-3-Clause |
-| TypeScript 7.0.2, Vite 8.3.8, Vitest 5.1.1, Node.js 26 LTS | web map build and tests (not shipped) | Apache-2.0 / MIT / MIT / MIT; Vite's CSS minifier `lightningcss` is MPL-2.0, used at build time only |
+| MapLibre GL JS | web map rendering (shipped) | BSD-3-Clause |
+| TypeScript, Vite, Vitest, Node.js (LTS) | web map build and tests (not shipped) | Apache-2.0 / MIT / MIT / MIT; Vite's CSS minifier `lightningcss` is MPL-2.0, used at build time only |
 | OpenFreeMap (Dark style, hosted tiles) | basemap | free service, no key; style BSD-3-Clause code and CC BY 4.0 design; map data © OpenStreetMap contributors (ODbL), © OpenMapTiles |
 | GitHub Releases (private repository) | archive of the pinned extracts | GitHub Terms of Service; data licences as above |
 
