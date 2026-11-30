@@ -45,6 +45,10 @@ Every pull request is reviewed against `AGENTS.md` and the data contract, includ
 Findings are answered in the pull request: fixed (with the commit), or not fixed with the reason. A pull request is
 merged when the checks pass and the review is resolved.
 
+Dependency updates arrive once a month as grouped pull requests (Python, web, GitHub Actions; see
+[`.github/dependabot.yml`](.github/dependabot.yml)). They go through the same checks. An update that changes a
+committed output, or brings in a dependency with a new licence, is not merged until that is explained.
+
 ## Reproducing the published results
 
 The committed outputs rebuild byte for byte from the pinned extracts listed in [`data/archive.json`](data/archive.json).
