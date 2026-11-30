@@ -123,15 +123,37 @@ Overture keeps each release on S3 for at most 60 days, partly to honour data-pro
 pinned releases used here will disappear from the public bucket. Their extracts are therefore **not** republished:
 they include business contact fields (phones, emails, websites, social links) that the outputs leave out.
 
-- Every pinned extract is listed with its size and SHA-256 in [`data/archive.json`](data/archive.json).
-- The files themselves are kept in a private archive. While S3 still serves a release, `geotrustops fetch` reads S3;
-  when it no longer does, `fetch` restores the file from the archive (`GEOTRUSTOPS_ARCHIVE_REPO`,
-  `GEOTRUSTOPS_ARCHIVE_TOKEN`) and accepts it only if size and SHA-256 match the committed manifest.
-  `fetch --source s3` or `--source archive` forces one source.
-- Restoring all five extracts from the archive and rebuilding both release pairs reproduces the committed `out/` and
-  `out_pairs/` files byte for byte.
-- **Access for verification is available on request** (open an issue). The archive is kept only to verify the
-  published results: it is deleted 12 months after the v1.0 release, and any record is removed from it on request.
+- Every input is listed with its size and SHA-256 in [`data/archive.json`](data/archive.json): the five extracts
+  behind the two release pairs, the changelogs of the 29 timeline releases, and the four context layers (divisions,
+  buildings, road connectors and segments; ODbL) behind the quality-flag file.
+- The files themselves are kept in a private archive. While S3 still serves a file, `geotrustops fetch` and
+  `geotrustops timeline --fetch` read S3; when it no longer does, they restore the file from the archive
+  (`GEOTRUSTOPS_ARCHIVE_REPO`, `GEOTRUSTOPS_ARCHIVE_TOKEN`) and accept it only if size and SHA-256 match the
+  committed manifest. `--source s3` or `--source archive` forces one source; the context layers use
+  `python scripts/investigate/fetch_context_layers.py` with the same option.
+- Every Monday a scheduled workflow restores all of these from the archive, rebuilds both release pairs, the release
+  timeline and the quality-flag file, and checks that they match the committed `out/`, `out_pairs/`,
+  `out_timeline/` and `out_triage/` files byte for byte.
+- **Access for verification is available on request** (open an issue).
+
+### How long the archive is kept, and why
+
+The archive has one job: to let anyone check that the published results really come from the data they name. It
+is not a second copy of Overture, so it follows the same idea as Overture's own deletion of old releases.
+
+- **Twelve months at most.** Overture deletes old releases partly so that people and businesses can have their
+  details removed. Keeping copies forever would undo that. The files now in the archive will be deleted by
+  27 November 2027, twelve months after the v1.0 release.
+- **Removal on request, any time before that.** Any record is removed from the archive on request: open an issue
+  with the "Data question or record removal" form.
+- **What happens when the twelve months are up.** One of two things:
+  1. *Refresh:* the results are rebuilt from newer Overture releases. The new extracts replace the old ones in the
+     archive, the old ones are deleted, and the twelve months start again.
+  2. *Retire:* the archive is deleted. The published results stay, with the SHA-256 of every input, but they can no
+     longer be rebuilt from the original data. The weekly check then runs the test suite only, which uses small
+     made-up data.
+
+  This section will say which of the two happened, and when.
 
 ## Outputs
 
@@ -195,12 +217,12 @@ What each of these caught is in [`docs/engineering_review_log.md`](docs/engineer
 | `tests/` | unit, pipeline, contract, golden-record and real-data tests |
 | `config/` | study area, release pairs and timeline settings (no secrets) |
 | `out/`, `out_pairs/` | committed change outputs; rebuilt byte for byte from the archived extracts and compared by the real-data workflow |
-| `out_timeline/`, `out_triage/` | committed history and quality-flag outputs; deterministic from their inputs, which are not archived (the 29 changelogs and the context layers), so they can be rebuilt only while Overture serves those inputs |
+| `out_timeline/`, `out_triage/` | committed history and quality-flag outputs; rebuilt byte for byte from the archived changelogs and context layers and compared by the real-data workflow |
 | `web/` | the web map (TypeScript, MapLibre GL JS); reads the committed outputs only |
 | `scripts/investigate/` | the stacked-place triage and the investigations behind it |
 | `scripts/history/` | the first feasibility probes, kept as a record of how the project started (not part of the pipeline) |
 | `runs/history.jsonl` | one line per distinct run (inputs, config, version, counts), behind the [calibration log](docs/calibration_log.md) |
-| `data/archive.json` | sizes and SHA-256 of the pinned extracts (the extracts themselves are not committed) |
+| `data/archive.json` | sizes and SHA-256 of every archived input (the files themselves are not committed) |
 | `AGENTS.md` | contributor and code-review rules |
 
 ## Documentation

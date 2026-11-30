@@ -102,8 +102,10 @@ codebase against the contract.
 - Matching by stable id only: a place that gets a new id appears as one removal and one addition.
 - Changelog gaps (no June 2025 changelog; some releases publish only unchanged records) are marked in the history,
   not filled in.
-- Reproducing the outputs after Overture removes a release from S3 needs the private archive of the pinned extracts,
-  which is available for verification on request and deleted 12 months after v1.0.
+- Reproducing the outputs after Overture removes a release from S3 needs the private archive of the pinned inputs,
+  which is available for verification on request. To respect the reason Overture deletes old releases, the archive
+  is kept for twelve months at most: by 27 November 2027 it is either refreshed to newer releases or deleted
+  ([README, Reproducibility](../README.md#reproducibility)).
 
 ## Next steps
 
