@@ -15,15 +15,18 @@ releases and keeps the licence of each source record.
 | `docs/history/feasibility_probe.json` | sample counts and records from the initial feasibility probe |
 | `docs/images/` | screenshots of the web map: change records drawn on the OpenFreeMap basemap (map data © OpenStreetMap contributors, ODbL; © OpenMapTiles); each image shows the map's attribution line |
 
-Raw extracts (`data/raw/`) are not committed or republished; `geotrustops fetch` downloads them from Overture's public
-bucket, or from a private archive once Overture has removed a release. `data/archive.json` holds only their checksums.
+Raw inputs (`data/raw/`) are not committed or republished; they are downloaded from Overture's public bucket, or
+restored from a private archive once Overture no longer serves them. `data/archive.json` holds only their checksums.
 
 ### Raw extracts supplied for verification
 
-The archived extracts are unmodified Overture records clipped to the extraction area (study area plus 0.01°); the
-changelog extracts keep only `id`, `change_type`, `columns_changed` and `bbox`. Unlike the outputs they include the
-source `phones`, `emails`, `websites` and `socials` fields. They are shared only on request for verification, together
-with `LICENSES/` and `NOTICE`, are deleted 12 months after the v1.0 release, and any record is removed on request.
+The archived place extracts are unmodified Overture records clipped to the extraction area (study area plus 0.01°);
+the changelog extracts (one per timeline release) keep only `id`, `change_type`, `columns_changed` (where published)
+and `bbox`. Unlike the outputs, the place extracts include the source `phones`, `emails`, `websites` and `socials`
+fields. They are shared only on request for verification, together with `LICENSES/` and `NOTICE`. The archive also
+holds the four context layers (ODbL, below), kept for the weekly rebuild check and not shared. Everything in the
+archive is deleted by 27 November 2027, twelve months after the v1.0 release (or replaced by newer releases before
+then), and any record is removed on request ([README, Reproducibility](README.md#reproducibility)).
 Licence review (2026-11-24): the extracts contain only the three licences below, and Overture's
 [attribution page](https://docs.overturemaps.org/attribution/) states no further restriction on redistribution.
 Overture states no licence for the GERS changelog; only identifiers and change codes are kept from it.
@@ -57,7 +60,7 @@ Overture themes for the extraction area: **divisions** (town and suburb points),
 
 | Theme | Licence | How it is used here | Shared? |
 |---|---|---|---|
-| divisions, buildings, transportation | ODbL 1.0 (© OpenStreetMap contributors, Overture Maps Foundation) | downloaded to `data/raw/context/` (git-ignored) by `scripts/investigate/fetch_context_layers.py`; read by `scripts/investigate/stack_causes.py` | the layers themselves: no. Results derived from them: yes, see below |
+| divisions, buildings, transportation | ODbL 1.0 (© OpenStreetMap contributors, Overture Maps Foundation) | downloaded to `data/raw/context/` (git-ignored) by `scripts/investigate/fetch_context_layers.py`; read by `scripts/investigate/stack_causes.py`; the release-2026-11-18.0 layers are kept in the private archive so the weekly check can rebuild the file below | the layers themselves: no. Results derived from them: yes, see below |
 
 **`out_triage/stack_causes.json`** is a derivative database of these layers: for each group of places stacked
 within 2 m in release 2026-11-18.0, its centre, size, the likely cause from the pre-registered checks

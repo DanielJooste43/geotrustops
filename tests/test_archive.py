@@ -17,14 +17,22 @@ from geotrustops.config import Config, load_config
 from geotrustops.extract import (
     ARCHIVE_REPO_ENV,
     ARCHIVE_TOKEN_ENV,
+    Archive,
     ExtractError,
     _request,
     changelog_path,
+    context_path,
     fetch,
     load_archive,
     release_path,
     sha256,
     verify_manifest,
+)
+from geotrustops.timeline import (
+    TimelineConfig,
+    fetch_timeline,
+    load_inputs,
+    load_timeline_config,
 )
 from tests.conftest import RAW, ROOT, place, write_config
 from tests.fixtures.make_fixture import write_changelog, write_places
@@ -156,6 +164,147 @@ def test_token_is_not_forwarded_on_redirect():
         _request("http://example.org/x", "t", "*/*")
 
 
+# --- timeline changelogs ----------------------------------------------------------------------
+
+TL_RELEASES = ("2026-01-21.0", "2026-02-18.0")
+
+
+@pytest.fixture
+def timeline_archive(tmp_path: Path, archive) -> tuple[Config, TimelineConfig, Path, Path]:
+    """Two timeline changelogs that S3 no longer serves, archived with their published change sets."""
+    cfg, store, manifest = archive
+    doc = json.loads(manifest.read_text(encoding="utf-8"))
+    for rel in TL_RELEASES:
+        asset = f"places_changelog_{rel}.parquet"
+        write_changelog(store / asset, [{"id": "a", "change_type": "added"}])
+        doc["files"].append(
+            {
+                "asset": asset,
+                "kind": "changelog",
+                "release": rel,
+                "change_type_partitions": ["added", "unchanged"],
+                "extraction_bbox": cfg.extraction_bbox.as_dict(),
+                "row_count": 1,
+                "sha256": sha256(store / asset),
+                "bytes": (store / asset).stat().st_size,
+            }
+        )
+    manifest.write_text(json.dumps(doc), encoding="utf-8")
+    return cfg, TimelineConfig(TL_RELEASES, 1.0, "out_timeline"), store, manifest
+
+
+@pytest.mark.parametrize("source", ["auto", "archive"])
+def test_timeline_changelogs_are_restored_with_their_change_sets(
+    tmp_path: Path, timeline_archive, source: str
+):
+    cfg, tcfg, store, manifest = timeline_archive
+    raw = tmp_path / "raw"
+    calls: list[str] = []
+    fetch_timeline(
+        cfg, tcfg, raw, source=source, archive=manifest, fetch_asset=_local(store, calls)
+    )
+    assert calls == [f"places_changelog_{rel}.parquet" for rel in TL_RELEASES]
+    # The restored manifests pass the timeline's own input gate, change sets included.
+    inputs = load_inputs(cfg, tcfg, raw)
+    assert [i.change_type_partitions for i in inputs] == [("added", "unchanged")] * 2
+
+
+def _cache_without_change_sets(cfg: Config, store: Path, raw: Path, rel: str) -> Path:
+    """A changelog as `geotrustops fetch` leaves it: same file, manifest without change_type_partitions."""
+    out = changelog_path(raw, rel)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(store / f"places_changelog_{rel}.parquet", out)
+    manifest = {
+        "kind": "changelog",
+        "release": rel,
+        "extraction_bbox": cfg.extraction_bbox.as_dict(),
+        "row_count": 1,
+        "file": out.name,
+        "sha256": sha256(out),
+        "bytes": out.stat().st_size,
+    }
+    (out.parent / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return out
+
+
+@pytest.mark.parametrize("source", ["auto", "archive"])
+def test_cached_changelog_gets_its_change_sets_from_the_archive_when_s3_cannot_list_them(
+    tmp_path: Path, timeline_archive, source: str
+):
+    # Regression: a changelog fetched for a release pair has no change sets in its manifest; with S3 gone (auto) or
+    # not consulted (archive), the timeline must take them from the matching archive entry, not fail.
+    cfg, tcfg, store, manifest = timeline_archive
+    raw = tmp_path / "raw"
+    for rel in TL_RELEASES:
+        _cache_without_change_sets(cfg, store, raw, rel)
+    calls: list[str] = []
+    fetch_timeline(
+        cfg, tcfg, raw, source=source, archive=manifest, fetch_asset=_local(store, calls)
+    )
+    assert calls == []  # the cached files are kept, nothing is downloaded
+    inputs = load_inputs(cfg, tcfg, raw)
+    assert [i.change_type_partitions for i in inputs] == [("added", "unchanged")] * 2
+
+
+def test_cached_changelog_that_differs_from_the_archive_is_not_labelled(
+    tmp_path: Path, timeline_archive
+):
+    cfg, tcfg, store, manifest = timeline_archive
+    raw = tmp_path / "raw"
+    for rel in TL_RELEASES:
+        _cache_without_change_sets(cfg, store, raw, rel)
+    doc = json.loads(manifest.read_text(encoding="utf-8"))
+    doc["files"][-2]["sha256"] = "0" * 64  # the archive holds another version of the first release
+    manifest.write_text(json.dumps(doc), encoding="utf-8")
+    with pytest.raises(ExtractError, match="differs from the archived"):
+        fetch_timeline(
+            cfg, tcfg, raw, source="archive", archive=manifest, fetch_asset=_local(store)
+        )
+    m = json.loads((changelog_path(raw, TL_RELEASES[0]).parent / "manifest.json").read_text())
+    assert "change_type_partitions" not in m
+
+
+def test_timeline_s3_only_does_not_touch_the_archive(tmp_path: Path, timeline_archive):
+    cfg, tcfg, store, manifest = timeline_archive
+    calls: list[str] = []
+    with pytest.raises(Exception, match="no change_type partitions"):
+        fetch_timeline(
+            cfg,
+            tcfg,
+            tmp_path / "raw",
+            source="s3",
+            archive=manifest,
+            fetch_asset=_local(store, calls),
+        )
+    assert calls == []
+
+
+def test_context_layer_is_restored_to_its_layer_folder(tmp_path: Path, archive):
+    cfg, store, manifest = archive
+    asset = "context_division_2026-11-18.0.parquet"
+    write_changelog(store / asset, [{"id": "d", "change_type": "unchanged"}])  # any parquet will do
+    doc = json.loads(manifest.read_text(encoding="utf-8"))
+    doc["files"].append(
+        {
+            "asset": asset,
+            "kind": "context:division",
+            "release": "2026-11-18.0",
+            "licence": "ODbL-1.0",
+            "extraction_bbox": cfg.extraction_bbox.as_dict(),
+            "row_count": 1,
+            "sha256": sha256(store / asset),
+            "bytes": (store / asset).stat().st_size,
+        }
+    )
+    manifest.write_text(json.dumps(doc), encoding="utf-8")
+    out = context_path(tmp_path / "raw", "2026-11-18.0", "division")
+    m = Archive(manifest, _local(store)).restore(
+        "context:division", "2026-11-18.0", cfg.extraction_bbox, out
+    )
+    assert m["licence"] == "ODbL-1.0" and out.exists()
+    verify_manifest(out, cfg, "context:division", "2026-11-18.0")
+
+
 # --- the committed manifest -------------------------------------------------------------------
 
 
@@ -165,7 +314,7 @@ def test_committed_manifest_covers_every_configured_pair():
     for cfg_file in sorted((ROOT / "config").glob("*.json")):
         if (
             cfg_file.name == "timeline.json"
-        ):  # changelog list, not a release pair; Overture keeps changelogs
+        ):  # changelog list, not a release pair: checked in the timeline test below
             continue
         cfg = load_config(cfg_file)
         for kind, rel, asset in _jobs(cfg):
@@ -176,15 +325,36 @@ def test_committed_manifest_covers_every_configured_pair():
             assert len(entry["sha256"]) == 64 and entry["bytes"] > 0
 
 
+def test_committed_manifest_covers_every_timeline_changelog_and_the_context_layers():
+    _, files = load_archive(ARCHIVE_JSON)
+    by_key = {(f["kind"], f["release"]): f for f in files}
+    for rel in load_timeline_config(ROOT / "config" / "timeline.json").releases:
+        entry = by_key.get(("changelog", rel))
+        assert entry is not None, f"timeline changelog {rel} not archived"
+        assert entry["asset"] == f"places_changelog_{rel}.parquet"
+        assert entry["change_type_partitions"], rel  # the timeline needs the published change sets
+    triage = json.loads((ROOT / "out_triage" / "stack_causes.json").read_text(encoding="utf-8"))
+    for layer, digest in triage["inputs_sha256"].items():
+        kind = "release" if layer == "places" else f"context:{layer}"
+        entry = by_key.get((kind, triage["release"]))
+        assert entry is not None, f"{kind} {triage['release']} not archived"
+        assert entry["sha256"] == digest, (
+            f"{kind}: archived file is not the one behind stack_causes.json"
+        )
+
+
 @pytest.mark.realdata
 def test_committed_manifest_matches_the_local_extracts():
     # A plain `geotrustops fetch` gets only the primary pair, so check whichever extracts exist.
     _, files = load_archive(ARCHIVE_JSON)
     checked = 0
     for f in files:
-        sub = "releases" if f["kind"] == "release" else "changelog"
-        name = "places.parquet" if f["kind"] == "release" else "places_changelog.parquet"
-        path = RAW / sub / f["release"] / name
+        if f["kind"] == "release":
+            path = release_path(RAW, f["release"])
+        elif f["kind"] == "changelog":
+            path = changelog_path(RAW, f["release"])
+        else:
+            path = context_path(RAW, f["release"], f["kind"].removeprefix("context:"))
         if path.exists():
             assert sha256(path) == f["sha256"], path
             checked += 1

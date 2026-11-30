@@ -33,15 +33,20 @@ Full hashes are in `data/raw/*.manifest.json` (local, not committed).
 ## Archived extracts (current layout)
 
 The pinned extracts in the current `data/raw/` layout (`releases/<release>/places.parquet`,
-`changelog/<release>/places_changelog.parquet`) are listed with size, row count and full SHA-256 in
-[`data/archive.json`](../data/archive.json): releases `2026-09-23.1`, `2026-10-21.0`, `2026-11-18.0` and changelogs
-`2026-10-21.0`, `2026-11-18.0` (3,458,253 bytes in total). They replace the earlier single-file extracts listed above.
+`changelog/<release>/places_changelog.parquet`, `context/<release>/<type>/data.parquet`) are listed with size, row
+count and full SHA-256 in [`data/archive.json`](../data/archive.json): releases `2026-09-23.1`, `2026-10-21.0`,
+`2026-11-18.0`; the changelog of each of the 29 timeline releases; and the four context layers of `2026-11-18.0`
+(36 files, 11,492,737 bytes in total). They replace the earlier single-file extracts listed above.
 
 Retention (Overture [release calendar](https://docs.overturemaps.org/release-calendar/), read 2026-11-24): public
 releases are kept "for a maximum of 60 days (two monthly releases)"; versioned changelogs remain available for all
 releases. Once S3 removes a release, `geotrustops fetch` restores it from a private archive and verifies it against
 `data/archive.json` (README, Reproducibility). Verified 2026-11-24: restoring all five files this way and rebuilding
-both pairs gives outputs byte-identical to the committed `out/` and `out_pairs/`.
+both pairs gives outputs byte-identical to the committed `out/` and `out_pairs/`. The changelogs and context layers
+were added on 2026-11-30, so the timeline and the quality-flag file no longer depend on S3 either (changelogs are
+archived as well although Overture keeps them, so the check does not rest on that). Verified 2026-11-30: restoring the
+29 changelogs from the archive and rebuilding gives a byte-identical `out_timeline/timeline.json`; the restored
+context layers have the SHA-256 recorded in `out_triage/stack_causes.json`.
 
 ## Context layers for the stacked-coordinates investigation
 
