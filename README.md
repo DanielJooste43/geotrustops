@@ -258,6 +258,7 @@ requests change them there, and a dependency with a new licence is checked befor
 | hatchling | build backend | MIT |
 | pytest, pytest-cov | tests, coverage | MIT |
 | ruff | lint and formatting | MIT |
+| PyYAML (with libyaml) | test-only: checks that the YAML under `.github/` parses and that issue forms have the keys GitHub requires | MIT |
 | mypy | static type checking | MIT (some bundled files PSF-2.0) |
 | GitHub Actions: `actions/checkout`, `actions/setup-python`, `actions/setup-node`, `actions/upload-artifact` | CI (pinned to commit SHAs) | MIT |
 | GitHub Actions: `actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages` | web map deployment (pinned to commit SHAs) | MIT |

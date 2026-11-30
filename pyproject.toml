@@ -22,7 +22,7 @@ Issues = "https://github.com/DanielJooste43/geotrustops/issues"
 
 [project.optional-dependencies]
 # Development tools pinned exactly so CI results do not change when a new tool version is released.
-dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.6", "mypy==2.4.1"]
+dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.6", "mypy==2.4.1", "pyyaml==6.0.4"]
 
 [project.scripts]
 geotrustops = "geotrustops.cli:main_entry"
