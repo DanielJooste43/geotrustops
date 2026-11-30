@@ -177,7 +177,9 @@ is dropped; proven by fault-injection tests). Grain of every set: one distinct i
 ## 5. Outputs (deterministic: sorted by id, coords 6 dp, no timestamps) `[generic]`
 
 **`<out>/changes.geojson`**: RFC 7946; one Point Feature per id with `change_type` ∈ {added, removed, moved,
-attribute_changed, shifted}; at **prev** position for `removed`, else **curr**. Properties: `id`, `change_type`,
+attribute_changed, shifted}; at **prev** position for `removed`, else **curr**. Coordinates (geometry and
+`prev_/curr_lon/lat`) are the stored double values correctly rounded to 6 decimals (e.g. `-25.7551195`, stored as
+`-25.75511949999…`, becomes `-25.755119`); no decimal tie rule is applied. Properties: `id`, `change_type`,
 `distance_m` (1 dp), `move_band`, `prev_/curr_` × {`name`, `category`, `basic_category`, `lon`, `lat`,
 `operating_status`, `confidence`}, the §3 flags, `source_datasets`, `source_licences`. Top-level foreign member
 `geotrustops` (RFC 7946 §6.1): interpretation limits, releases, pipeline/contract version, input sha256s, changelog

@@ -136,6 +136,15 @@ records (Oct → Nov) and 42 (Sep → Oct) were published with `null`. Contract 
 records. **Fix:** no brand or no name counts as no match (`false`); both release pairs rebuilt, and only those values
 changed. **Test:** `test_name_matches_brand_is_false_not_null_when_the_brand_is_missing`.
 
+### 19. A rounding rule that belonged to the engine (weekly rebuild after a dependency update)
+The DuckDB 2.0.1 update passed every test, but the weekly byte-for-byte rebuild on its branch failed: 18 published
+records (11 Oct → Nov, 7 Sep → Oct) moved in the sixth decimal, by 0.000001°. Each was an apparent tie: `-25.7551195`
+is stored as `-25.75511949999…`; DuckDB 1.4.2's `round(x, 6)` returned `-25.75512`, DuckDB 2.0.1 returns `-25.755119`,
+the correctly rounded stored value (the quality-flag export, rounded in Python, already did this). Records, classes,
+distances (computed before rounding) and counts were unchanged. **Fix:** DuckDB 2.0.1 pinned, both pairs rebuilt;
+contract §5 now says how coordinates are rounded. **Test:** `test_coordinates_are_rounded_from_the_stored_double`
+fails on DuckDB 1.4.2.
+
 ## Practices this supports
 1. Re-run inherited and remembered claims in the current environment (1, 10).
 2. Validate against an independent external source (2).
@@ -149,5 +158,6 @@ changed. **Test:** `test_name_matches_brand_is_false_not_null_when_the_brand_is_
 9. Before a release, review the whole codebase against its contract, not only each change as it lands (17, 18).
 10. Test failure paths as deliberately as results: a failed run must leave the previous outputs, and a failed
     page must say so (14, 15, 16).
+11. Rebuild the published outputs byte for byte on every dependency update, not only when the code changes (19).
 
 Design decisions and rejected alternatives are recorded in [`decisions/`](decisions/).
